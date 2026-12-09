@@ -33,9 +33,13 @@ def qwen4_config(thinking: bool) -> ParserEngineConfig:
         name=Qwen4Parser.CONFIG_NAME,
         turn_boundary_tokens=Qwen4Parser.TURN_BOUNDARIES,
     )
-    # Drop Qwen3's bare `<function=` fallback outside a `<tool_call>` block.
-    transitions = dict(config.transitions)
-    del transitions[(ParserState.CONTENT, "FUNC_PREFIX")]
+    # Drop Qwen3's bare `<function=` fallback outside a `<tool_call>` block
+    # and inside tool call states.
+    transitions = {
+        key: val
+        for key, val in config.transitions.items()
+        if key[1] != "FUNC_PREFIX"
+    }
     return dataclasses.replace(config, transitions=transitions)
 
 
